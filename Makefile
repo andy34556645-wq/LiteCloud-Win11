@@ -1,6 +1,6 @@
 BUILD_DIR ?= build
 
-.PHONY: all server wasm android clean
+.PHONY: all server wasm android codespace clean
 
 all: server wasm android
 
@@ -14,6 +14,9 @@ wasm:
 
 android:
 	gradle -p android :app:assembleRelease
+
+codespace: wasm
+	python3 -m py_compile server/codespace_proxy.py
 
 clean:
 	cmake -E rm -rf $(BUILD_DIR) android/app/build

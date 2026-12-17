@@ -1,58 +1,31 @@
 # LiteCloud-Win11
 
-Open-source starter for a Windows game host and low-resource Android client. This first milestone provides a Windows game catalog/launcher restricted to a configured directory, authenticated keyboard controls, a PWA shell, an Android WebView wrapper, a WebAssembly YUV conversion primitive, and GitHub Actions builds.
+Open-source starter for a Windows game host and low-resource Android client. This milestone provides an authenticated, directory-limited Windows game launcher, a PWA shell, an Android WebView wrapper, a WebAssembly YUV primitive, a private Codespaces preview/API relay, and Windows/Android builds.
 
-> **Scope and safety:** this is not yet a cloud-gaming/streaming product. It does not capture the desktop, encode H.264, transport video with WebRTC, or provide a virtual XInput device. The client clearly reports that streaming is unavailable. It does not promise compatibility with every game, sub-80 MB RAM use, no queues, or a particular latency. The remote API is bearer-token authenticated; keep it behind a trusted VPN/TLS reverse proxy and never expose its plain-HTTP listener directly to the internet. Game launch is limited to `.exe` files under the configured games directory; arbitrary shell commands and arbitrary executable paths are not accepted.
+> **Scope:** this is not yet a full cloud-gaming product. It does not capture the desktop, encode or transport H.264/WebRTC video, or provide a virtual XInput device. It cannot guarantee compatibility with every game, less than 70 MB RAM, zero queues, or a particular latency. The Android target is only an APK build target; hardware/device measurements are not yet available.
 
-## Layout
+## Codespaces from Android
 
-```text
-LiteCloud-Win11/
-├── .github/workflows/build.yml
-├── android/
-│   ├── app/src/main/AndroidManifest.xml
-│   ├── app/src/main/java/io/litecloud/MainActivity.java
-│   ├── app/build.gradle
-│   ├── build.gradle
-│   └── settings.gradle
-├── client/
-│   ├── index.html
-│   ├── manifest.webmanifest
-│   ├── service-worker.js
-│   ├── touch_controls.js
-│   └── wasm/fast_yuv.c
-├── server/
-│   ├── CMakeLists.txt
-│   ├── include/game_launcher.hpp
-│   └── src/{fast_yuv.asm,game_launcher.cpp,main_server.cpp}
-└── Makefile
-```
+1. Open the repository in GitHub Codespaces from Chrome and wait for port 8000 to open the PWA preview. The devcontainer installs GCC/G++, NASM, make, Python, networking tools, CMake and Emscripten; `postStartCommand` builds the WASM helper and starts the web client (8000) and API relay (8080).
+2. Keep both Codespaces forwarded ports **Private**. Do not expose the launcher API as a public unauthenticated service.
+3. Configure the Codespaces secret `LITECLOUD_WINDOWS_URL` with the HTTPS origin of an authenticated tunnel that reaches the Windows host's loopback `127.0.0.1:8080`. Configure `LITECLOUD_TOKEN` as a secret shared with that host. The relay has a fixed HTTPS upstream, accepts only the game's API routes, and forwards the bearer token; it does not accept a URL from requests.
+4. From the PWA, connect to the detected Codespaces API URL. For direct use of a Windows tunnel URL, the Windows process must allow the exact Codespaces web origin via `LITECLOUD_ALLOWED_ORIGIN`.
 
-## Build
+Codespaces is a Linux development container, not a Windows 11 GPU VM. It cannot run Windows games or supply a GPU. The Windows VM remains a separate host and needs its own GPU; the tunnel provider and credentials are configured by the VM owner and are not created by this repository.
 
-GitHub Actions runs on pushes, pull requests, and version tags. It builds the Windows x64 server bundle, the standalone WebAssembly conversion module, and the Android APK. Tagged builds publish downloadable assets to a GitHub Release.
+## Windows host
 
-The Makefile targets require the relevant toolchains:
+Build the Windows x64 server from the release bundle or with the Windows Actions artifact. Set `LITECLOUD_TOKEN` to a random secret of at least 32 characters, then run `server/setup_win11.bat` (or launch the executable with `--games-root C:\Games --port 8080`). The host listens on loopback by default. Configure an authenticated outbound HTTPS tunnel to `http://127.0.0.1:8080`; no public inbound firewall rule is required. The launcher scans `.exe` files under `C:\Games` when the authenticated catalog is requested and never executes arbitrary shell commands.
+
+The `LITECLOUD_ALLOWED_ORIGIN` setting is optional and must be one exact HTTPS origin (no wildcard or path). It is only needed when the browser calls the Windows tunnel directly rather than using the Codespaces relay.
+
+## Build targets
 
 ```sh
-make server   # Windows x64, CMake + MSVC + NASM
-make wasm     # Emscripten
-make android  # Gradle + Android SDK
-make all      # all three targets
+make server    # Windows x64: CMake, MSVC and NASM
+make wasm      # Emscripten
+make android   # Gradle + Android SDK
+make codespace # WASM helper + Python proxy syntax check
 ```
 
-## Run the host
-
-1. Put trusted game executables under `C:\Games` (or another configured root).
-2. Set `LITECLOUD_TOKEN` to a random secret of at least 32 characters.
-3. Run `litecloud-server.exe --games-root C:\Games --port 8080` from the project directory. The server binds to loopback by default.
-4. For a phone on another device, use a private VPN or a TLS-terminating reverse proxy. Only then opt into LAN binding with `--listen-lan`; firewall access should be limited to trusted clients.
-5. Open the web UI through that secure proxy/VPN URL, enter the token, and select a listed game. The API does not provide video yet.
-
-The Android wrapper accepts an HTTPS host URL and loads its web UI. The web client stores the bearer token in browser local storage; use it only on a trusted device.
-
-## Dependencies and limitations
-
-The server fetches pinned cpp-httplib 0.18.3 and nlohmann/json 3.11.3 with CMake FetchContent during CI. Games may reject synthetic input, require launch arguments, anti-cheat compatibility, or elevated permissions; none are bypassed. Stopping a game terminates only the process started by this service. The included NASM and WebAssembly color conversion routines are primitives, not an integrated capture/encode pipeline.
-
-Contributions welcome for a separately reviewed capture and WebRTC implementation, TLS deployment, hardware-codec negotiation, virtual controller support, and device/game compatibility testing.
+GitHub Actions builds Windows x64, WASM and Android assets. Tagged builds publish assets to Releases. The server fetches pinned cpp-httplib 0.18.3 and nlohmann/json 3.11.3 through CMake FetchContent.

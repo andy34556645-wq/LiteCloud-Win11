@@ -14,14 +14,16 @@
   <h1>LiteCloud</h1>
   <p class="small">Remote game launcher prototype</p>
   <section class="panel">
+    <label for="server-url">Secure server URL</label>
+    <input id="server-url" type="url" inputmode="url" autocomplete="url" placeholder="https://your-authenticated-tunnel.example">
     <label for="token">Host bearer token</label>
     <input id="token" type="password" autocomplete="off" placeholder="Paste LITECLOUD_TOKEN">
-    <button id="save">Save token</button>
+    <button id="connect">Conectar Servidor</button>
     <p id="message" role="status"></p>
   </section>
   <section class="panel">
     <strong class="warn">Video streaming is not available in this build.</strong>
-    <p class="small">The host can list/launch games and relay a limited keyboard mapping. Desktop capture, H.264/WebRTC and virtual XInput are not implemented.</p>
+    <p class="small">Desktop capture, H.264/WebRTC and virtual XInput are not implemented. Use an authenticated HTTPS tunnel; do not enter a raw public HTTP address.</p>
   </section>
   <h2>Games</h2><section id="games" aria-live="polite"></section>
   <h2>Touch controls</h2>
@@ -30,6 +32,7 @@
     <button data-action="left">←</button><button data-action="down">↓</button><button data-action="right">→</button><button data-action="x">X</button>
     <button data-action="w">W</button><button data-action="a_key">A key</button><button data-action="s">S</button><button data-action="d">D</button>
   </section>
+  <script src="/app.js" defer></script>
   <script src="/touch_controls.js" defer></script>
 </body>
 </html>
