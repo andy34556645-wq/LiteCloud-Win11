@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#10131c">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <title>LiteCloud</title>
+  <style>
+    :root{color-scheme:dark;font:16px system-ui;background:#10131c;color:#f4f6fb}*{box-sizing:border-box}body{margin:0 auto;padding:18px;max-width:760px}h1{margin:.3em 0;color:#9bd4ff}.panel,.game{background:#1b2130;border:1px solid #303a50;border-radius:14px;padding:14px;margin:12px 0}input,button{font:inherit;border:0;border-radius:9px;padding:12px}input{width:100%;margin:5px 0;background:#0d111a;color:#fff}button{background:#327ac0;color:white;touch-action:none}.game{display:flex;justify-content:space-between;align-items:center;gap:8px}.game button{margin-left:5px}.warn{color:#ffd27c}.controls{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.controls button{min-height:60px;font-weight:700}.small{opacity:.75;font-size:.9em}#message{min-height:1.5em;color:#a8ddff}
+  </style>
+</head>
+<body>
+  <h1>LiteCloud</h1>
+  <p class="small">Remote game launcher prototype</p>
+  <section class="panel">
+    <label for="token">Host bearer token</label>
+    <input id="token" type="password" autocomplete="off" placeholder="Paste LITECLOUD_TOKEN">
+    <button id="save">Save token</button>
+    <p id="message" role="status"></p>
+  </section>
+  <section class="panel">
+    <strong class="warn">Video streaming is not available in this build.</strong>
+    <p class="small">The host can list/launch games and relay a limited keyboard mapping. Desktop capture, H.264/WebRTC and virtual XInput are not implemented.</p>
+  </section>
+  <h2>Games</h2><section id="games" aria-live="polite"></section>
+  <h2>Touch controls</h2>
+  <section class="panel controls" aria-label="Keyboard controls">
+    <button data-action="up">↑</button><button data-action="a">A</button><button data-action="b">B</button><button data-action="start">START</button>
+    <button data-action="left">←</button><button data-action="down">↓</button><button data-action="right">→</button><button data-action="x">X</button>
+    <button data-action="w">W</button><button data-action="a_key">A key</button><button data-action="s">S</button><button data-action="d">D</button>
+  </section>
+  <script src="/touch_controls.js" defer></script>
+</body>
+</html>
