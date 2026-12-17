@@ -12,6 +12,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 GAME_ROUTE = re.compile(r"^/api/games/[a-f0-9]{8}/(start|stop)$")
 MAX_BODY = 16 * 1024
+MAX_RESPONSE = 2 * 1024 * 1024
 
 
 def valid_upstream(value):
@@ -109,9 +110,9 @@ class Handler(BaseHTTPRequestHandler):
         request = Request(upstream + self.path, data=body, headers=headers, method=self.command)
         try:
             with build_opener(NoRedirect).open(request, timeout=10) as response:
-                self._send(response.status, response.read(MAX_BODY + 1), response.headers.get("Content-Type", "application/json"))
+                self._send(response.status, response.read(MAX_RESPONSE + 1), response.headers.get("Content-Type", "application/json"))
         except HTTPError as error:
-            self._send(error.code, error.read(MAX_BODY + 1), error.headers.get("Content-Type", "application/json"))
+            self._send(error.code, error.read(MAX_RESPONSE + 1), error.headers.get("Content-Type", "application/json"))
         except (URLError, TimeoutError, OSError):
             self._json(502, {"error": "windows_host_unavailable"})
 

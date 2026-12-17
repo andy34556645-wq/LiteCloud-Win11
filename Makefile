@@ -16,7 +16,7 @@ android:
 	gradle -p android :app:assembleRelease
 
 codespace: wasm
-	python3 -m py_compile server/codespace_proxy.py
+	python3 -c "import ast, pathlib; ast.parse(pathlib.Path('server/codespace_proxy.py').read_text())"
 
 clean:
 	cmake -E rm -rf $(BUILD_DIR) android/app/build
