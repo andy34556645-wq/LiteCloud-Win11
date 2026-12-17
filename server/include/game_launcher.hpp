@@ -27,7 +27,7 @@ private:
 
     std::vector<GameEntry> scan() const;
     static std::string make_id(const std::filesystem::path& relative_path);
-    bool is_running_locked(const std::string& id) const;
+    bool is_running_locked(const std::string& id);
 
     std::filesystem::path root_;
     mutable std::mutex mutex_;

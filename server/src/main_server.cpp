@@ -4,6 +4,7 @@
 #include <nlohmann/json.hpp>
 #include <windows.h>
 
+#include <algorithm>
 #include <array>
 #include <cstdlib>
 #include <iostream>

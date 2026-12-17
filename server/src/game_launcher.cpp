@@ -2,8 +2,10 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <cwctype>
 #include <iomanip>
 #include <sstream>
+#include <stdexcept>
 #include <system_error>
 #include <windows.h>
 
@@ -67,7 +69,7 @@ std::vector<GameLauncher::GameEntry> GameLauncher::scan() const {
     return entries;
 }
 
-bool GameLauncher::is_running_locked(const std::string& id) const {
+bool GameLauncher::is_running_locked(const std::string& id) {
     const auto found = processes_.find(id);
     if (found == processes_.end()) return false;
     const auto process = static_cast<HANDLE>(found->second);
